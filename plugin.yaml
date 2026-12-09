@@ -97,6 +97,11 @@ config_schema:
     default: ""
     label: Icon URL
     description: "Overrides the notification icon (http(s) image URL)."
+  url:
+    type: str
+    default: ""
+    label: Tap-through link
+    description: "Opened when the notification is tapped (e.g. tg://resolve?domain=<your_bot> or https://…). Empty sends no link. Env BARK_URL is read when this is left at its default."
   ttl:
     type: int
     default: 0

@@ -182,6 +182,37 @@ class ScopedSecretTests(unittest.TestCase):
         self.assertEqual(load_settings({}).devices, {})
 
 
+class DefaultLinkTests(unittest.TestCase):
+    """Default tap-through link: setting first, then env BARK_URL; a per-send url still wins."""
+
+    def setUp(self):
+        self._saved = {key: os.environ.get(key) for key in ("BARK_URL", "BARK_TOKEN")}
+        os.environ["BARK_TOKEN"] = DEVICE
+
+    def tearDown(self):
+        for key, value in self._saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+    def test_env_url_becomes_payload_default(self):
+        os.environ["BARK_URL"] = "https://example.test/chat"
+        loaded = load_settings({})
+        self.assertEqual(loaded.defaults.get("url"), "https://example.test/chat")
+        payload = bc.build_payload(defaults=loaded.defaults, body="hi")
+        self.assertEqual(payload["url"], "https://example.test/chat")
+
+    def test_platform_extra_url_wins_over_env(self):
+        os.environ["BARK_URL"] = "https://env.test/chat"
+        self.assertEqual(load_settings({"url": "https://extra.test/chat"}).defaults["url"],
+                         "https://extra.test/chat")
+
+    def test_per_send_url_overrides_default(self):
+        payload = bc.build_payload(defaults={"url": "https://default.test/"}, url="https://send.test/")
+        self.assertEqual(payload["url"], "https://send.test/")
+
+
 class SafetyTests(unittest.TestCase):
     def test_redact(self):
         text = f"POST https://api.day.app/{DEVICE} failed for {DEVICE}"
