@@ -92,6 +92,11 @@ class BarkAdapter(BasePlatformAdapter):
             return False
         logger.info("[bark] send-only adapter ready: server=%s devices=%s",
                     self._settings.server, ",".join(self._settings.devices))
+        # Publish runtime status. Under a multiplexed gateway a secondary profile's startup
+        # stamps no state entry for its adapters, and this send-only platform has no receive
+        # loop to prove itself, so the dashboard would read it as "pending_restart" /
+        # "disconnected" while pushes keep arriving. Telegram's adapter does the same.
+        self._mark_connected()
         return True
 
     async def disconnect(self) -> None:
