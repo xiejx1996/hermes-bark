@@ -101,7 +101,7 @@ config_schema:
     type: str
     default: ""
     label: Tap-through link
-    description: "Opened when the notification is tapped (e.g. tg://resolve?domain=<your_bot> or https://…). Empty sends no link. Env BARK_URL is read when this is left at its default."
+    description: "Opened when the notification is tapped (e.g. tg://resolve?domain=<your_bot> or https://…). Empty sends no link. Set it only if every notification should carry one; a single send can also pass its own url."
   ttl:
     type: int
     default: 0

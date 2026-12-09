@@ -183,7 +183,7 @@ class ScopedSecretTests(unittest.TestCase):
 
 
 class DefaultLinkTests(unittest.TestCase):
-    """Default tap-through link: setting first, then env BARK_URL; a per-send url still wins."""
+    """Tap-through link only when configured; env BARK_URL is ignored; per-send url wins."""
 
     def setUp(self):
         self._saved = {key: os.environ.get(key) for key in ("BARK_URL", "BARK_TOKEN")}
@@ -196,17 +196,17 @@ class DefaultLinkTests(unittest.TestCase):
             else:
                 os.environ[key] = value
 
-    def test_env_url_becomes_payload_default(self):
+    def test_env_url_is_ignored(self):
         os.environ["BARK_URL"] = "https://example.test/chat"
         loaded = load_settings({})
-        self.assertEqual(loaded.defaults.get("url"), "https://example.test/chat")
+        self.assertNotIn("url", loaded.defaults)
+        self.assertNotIn("url", bc.build_payload(defaults=loaded.defaults, body="hi"))
+
+    def test_configured_url_becomes_payload_default(self):
+        loaded = load_settings({"url": "https://example.test/chat"})
+        self.assertEqual(loaded.defaults["url"], "https://example.test/chat")
         payload = bc.build_payload(defaults=loaded.defaults, body="hi")
         self.assertEqual(payload["url"], "https://example.test/chat")
-
-    def test_platform_extra_url_wins_over_env(self):
-        os.environ["BARK_URL"] = "https://env.test/chat"
-        self.assertEqual(load_settings({"url": "https://extra.test/chat"}).defaults["url"],
-                         "https://extra.test/chat")
 
     def test_per_send_url_overrides_default(self):
         payload = bc.build_payload(defaults={"url": "https://default.test/"}, url="https://send.test/")

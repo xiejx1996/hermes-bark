@@ -398,14 +398,12 @@ def load_settings(extra: Optional[Mapping[str, Any]] = None) -> Settings:
             defaults.pop(key, None)
         else:
             defaults[key] = value
-    # ``url``: default tap-through link. Env ``BARK_URL`` is the long-standing
-    # single-value spelling for this, so an env-only install emits the link without
-    # any config.yaml entry.
+    # ``url``: tap-through link, only when configured here. Env ``BARK_URL`` is
+    # deliberately NOT read: a leftover env value would silently put a link on every
+    # push, and most notifications should not carry one.
     link = str(values.get("url") or "").strip()
-    if provenance.get("url") == "default":
-        link = str(secret("BARK_URL") or "").strip()
     if link:
-        defaults["url"] = link          # setting / platforms.bark.extra / env beats extra.defaults.url
+        defaults["url"] = link          # an explicit setting beats extra.defaults.url
     elif provenance.get("url") in ("settings", "extra"):
         defaults.pop("url", None)      # cleared from the settings surface: stop sending it
     try:
